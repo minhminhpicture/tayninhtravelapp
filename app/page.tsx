@@ -557,7 +557,7 @@ export default function HomePage() {
   };
 
   const openMap = (name = "Tây Ninh") => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`, "_blank");
-  const openZalo = () => window.open("https://zalo.me/0584556556", "_blank");
+  const openZalo = () => window.open("https://m.me/tayninhtrip", "_blank");
   const openTicket = () => window.open("https://nuibaden.lnm.vn", "_blank");
   const copyQuote = async () => {
     if (!dateRangeValid) {
@@ -571,7 +571,7 @@ export default function HomePage() {
   const sendQuoteToZalo = async () => {
     const copied = await copyQuote();
     if (!copied) return;
-    window.open("https://zalo.me/0584556556", "_blank");
+    window.open("https://m.me/tayninhtrip", "_blank");
   };
   const saveRentalDraft = () => {
     if (!dateRangeValid) {
@@ -926,7 +926,7 @@ export default function HomePage() {
               )}
               <div className="support-panel">
                 <MessageCircle size={25} />
-                <span><b>Cần hỗ trợ chuyến đi?</b><small>Hotline/Zalo: 0584 556 556</small></span>
+                <span><b>Cần hỗ trợ chuyến đi?</b><small>Liên hệ trực tiếp qua kênh hỗ trợ</small></span>
                 <button onClick={openZalo}>Nhắn ngay</button>
               </div>
             </section>
@@ -946,7 +946,7 @@ export default function HomePage() {
         <nav className="bottom-nav" aria-label="Điều hướng chính">
           <NavButton active={tab === "home"} icon={Home} label="Trang chủ" onClick={() => setTab("home")} />
           <NavButton active={tab === "guide"} icon={NotebookTabs} label="Cẩm nang" onClick={() => setTab("guide")} />
-          <button className="nav-main" onClick={openZalo} aria-label="Liên hệ Zalo hỗ trợ du lịch 0584 556 556"><MessageCircle size={22} /></button>
+          <button className="nav-main" onClick={openZalo} aria-label="Liên hệ hỗ trợ du lịch"><MessageCircle size={22} /></button>
           <NavButton active={tab === "explore"} icon={Compass} label="Khám phá" onClick={() => setTab("explore")} />
           <NavButton active={tab === "tour"} icon={Route} label="Tour" onClick={() => setTab("tour")} />
         </nav>
@@ -1779,9 +1779,9 @@ function GuidePage({
         <Sparkles size={24} />
         <div>
           <b>Bạn muốn lên lịch trình riêng cho gia đình?</b>
-          <small>Liên hệ hotline/Zalo 0584 556 556 để được hỗ trợ từ A-Z</small>
+          <small>Liên hệ trực tiếp để được tư vấn hỗ trợ từ A-Z</small>
         </div>
-        <button onClick={onZalo}>Nhắn Zalo ngay</button>
+        <button onClick={onZalo}>Nhắn hỗ trợ ngay</button>
       </div>
     </section>
   );

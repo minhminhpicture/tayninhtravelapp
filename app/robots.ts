@@ -2,8 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/" },
-    sitemap: "https://tayninh.lnm.vn/sitemap.xml",
-    host: "https://tayninh.lnm.vn",
+    rules: {
+      userAgent: "*",
+      disallow: "/",
+    },
   };
 }
