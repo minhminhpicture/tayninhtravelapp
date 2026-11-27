@@ -146,3 +146,72 @@ export function vietnamTodayISO() {
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day}`;
 }
+
+export function solarToLunar(day: number, month: number, year: number): { day: number; month: number; year: number } {
+  const targetISO = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  for (let y = year - 1; y <= year + 1; y++) {
+    for (let m = 1; m <= 12; m++) {
+      for (let d = 1; d <= 30; d++) {
+        try {
+          const s = lunarToSolar(d, m, y);
+          if (toISODate(s) === targetISO) {
+            return { day: d, month: m, year: y };
+          }
+        } catch {}
+      }
+    }
+  }
+  return { day, month, year };
+}
+
+export function getCanChiYear(year: number) {
+  const can = ["Canh", "Tân", "Nhâm", "Quý", "Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ"];
+  const chi = ["Thân", "Dậu", "Tuất", "Hợi", "Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi"];
+  return `${can[year % 10]} ${chi[year % 12]}`;
+}
+
+export function getVietnamTimeDetails() {
+  const now = new Date();
+  const timeFormatter = new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
+  const dateFormatter = new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    weekday: "long",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  });
+
+  const iso = vietnamTodayISO();
+  const [sYear, sMonth, sDay] = iso.split("-").map(Number);
+  const lunar = solarToLunar(sDay, sMonth, sYear);
+  const timeString = timeFormatter.format(now);
+  const dateString = dateFormatter.format(now);
+
+  // Hour and minute for cable car schedule
+  const [hours, minutes] = timeString.split(":").map(Number);
+  const dayOfWeek = new Date(Date.UTC(sYear, sMonth - 1, sDay)).getUTCDay(); // 0 is Sunday, 6 is Saturday
+  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+
+  return {
+    iso,
+    timeString,
+    dateString,
+    hours,
+    minutes,
+    dayOfWeek,
+    isWeekend,
+    solarDay: sDay,
+    solarMonth: sMonth,
+    solarYear: sYear,
+    lunarDay: lunar.day,
+    lunarMonth: lunar.month,
+    lunarYear: lunar.year,
+    canChiYear: getCanChiYear(lunar.year),
+  };
+}

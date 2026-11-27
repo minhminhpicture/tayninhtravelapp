@@ -11,10 +11,13 @@ import {
   ChevronDown,
   ChevronRight,
   CircleHelp,
+  Clock,
+  CloudSun,
   Compass,
   Copy,
   Download,
   ExternalLink,
+  Flame,
   Heart,
   Home,
   MapPin,
@@ -22,6 +25,7 @@ import {
   Navigation,
   NotebookTabs,
   PartyPopper,
+  PhoneCall,
   Plus,
   ReceiptText,
   Route,
@@ -38,7 +42,7 @@ import {
   X,
 } from "lucide-react";
 import { type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from "react";
-import { addDays, lunarToSolar, toISODate, vietnamTodayISO } from "@/lib/vietnamese-lunar";
+import { addDays, getVietnamTimeDetails, lunarToSolar, toISODate, vietnamTodayISO } from "@/lib/vietnamese-lunar";
 
 type Tab = "home" | "explore" | "tour" | "events" | "food" | "rental" | "plan" | "saved" | "guide";
 type InstallPrompt = Event & {
@@ -91,6 +95,13 @@ const heroSlides = [
 ];
 
 const socialChannels = [
+  {
+    label: "Zalo Hỗ trợ Du lịch Tây Ninh",
+    note: "Hotline & Tư vấn 24/7: 0584.556.556",
+    url: "https://zalo.me/0584556556",
+    icon: MessageCircle,
+    tone: "zalo",
+  },
   {
     label: "TikTok Tây Ninh Trips",
     note: "Video ngắn và trải nghiệm thực tế",
@@ -336,6 +347,9 @@ export default function HomePage() {
   const [selectedPlan, setSelectedPlan] = useState<string[]>(["nui-ba-den", "toa-thanh"]);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [liveTime, setLiveTime] = useState(() => getVietnamTimeDetails());
+  const [exploreCategory, setExploreCategory] = useState<string>("all");
+  const [searchCategory, setSearchCategory] = useState<string>("all");
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null);
   const [installHint, setInstallHint] = useState(false);
   const [installPlatform, setInstallPlatform] = useState<InstallPlatform>("desktop");
@@ -359,6 +373,27 @@ export default function HomePage() {
   const assistantRef = useRef<HTMLElement | null>(null);
   const assistantDragRef = useRef<AssistantDrag | null>(null);
   const assistantDidDragRef = useRef(false);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setLiveTime(getVietnamTimeDetails());
+    }, 10000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   useEffect(() => {
     const saved = localStorage.getItem("tn-favorites");
@@ -445,9 +480,145 @@ export default function HomePage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [tab]);
 
-  const results = useMemo(() => destinations.filter((item) =>
-    `${item.name} ${item.type}`.toLowerCase().includes(query.toLowerCase())
-  ), [query]);
+  const exploreCategories = useMemo(() => [
+    { id: "all", label: "Tất cả", count: destinations.length },
+    { id: "tam-linh", label: "Tâm linh", count: destinations.filter((d) => d.type.includes("Tâm linh") || d.type.includes("Văn hóa")).length },
+    { id: "thien-nhien", label: "Thiên nhiên", count: destinations.filter((d) => d.type.includes("Thiên nhiên") || d.type.includes("Cắm trại") || d.type.includes("Sinh thái") || d.type.includes("Trekking")).length },
+    { id: "di-tich", label: "Di tích", count: destinations.filter((d) => d.type.includes("Di tích") || d.type.includes("Kiến trúc")).length },
+    { id: "food", label: "Ẩm thực", count: foods.length },
+    { id: "saved", label: "Đã lưu", count: favorites.length },
+  ], [favorites.length]);
+
+  const filteredDestinations = useMemo(() => {
+    if (exploreCategory === "tam-linh") {
+      return destinations.filter((d) => d.type.includes("Tâm linh") || d.type.includes("Văn hóa"));
+    }
+    if (exploreCategory === "thien-nhien") {
+      return destinations.filter((d) => d.type.includes("Thiên nhiên") || d.type.includes("Cắm trại") || d.type.includes("Sinh thái") || d.type.includes("Trekking"));
+    }
+    if (exploreCategory === "di-tich") {
+      return destinations.filter((d) => d.type.includes("Di tích") || d.type.includes("Kiến trúc"));
+    }
+    if (exploreCategory === "saved") {
+      return destinations.filter((d) => favorites.includes(d.id));
+    }
+    return destinations;
+  }, [exploreCategory, favorites]);
+
+  const searchChips = [
+    "Núi Bà Đen",
+    "Vé cáp treo",
+    "Show Nhạc Nước",
+    "Lễ Dâng Đăng",
+    "Bánh canh Trảng Bàng",
+    "Bò tơ",
+    "Buffet Vân Sơn",
+    "Tòa Thánh",
+    "Thuê xe máy",
+  ];
+
+  const allSearchableItems = useMemo(() => {
+    const items: Array<{
+      id: string;
+      category: "destination" | "service" | "food" | "guide" | "event";
+      categoryLabel: string;
+      title: string;
+      subtitle: string;
+      image: string;
+      action: () => void;
+    }> = [];
+
+    destinations.forEach((d) => {
+      items.push({
+        id: `dest-${d.id}`,
+        category: "destination",
+        categoryLabel: "Điểm đến",
+        title: d.name,
+        subtitle: `${d.type} · ${d.address}`,
+        image: d.image,
+        action: () => {
+          openMap(d.mapQuery);
+          setSearchOpen(false);
+        },
+      });
+    });
+
+    services.forEach((s) => {
+      items.push({
+        id: `service-${s.id}`,
+        category: "service",
+        categoryLabel: "Dịch vụ",
+        title: s.title,
+        subtitle: s.note,
+        image: s.image,
+        action: () => {
+          if (s.id === "ticket") openTicket();
+          else if (s.id === "guide") setTab("guide");
+          else if (s.id === "rental") setTab("rental");
+          else setTab("tour");
+          setSearchOpen(false);
+        },
+      });
+    });
+
+    foods.forEach((f) => {
+      items.push({
+        id: `food-${f.name}`,
+        category: "food",
+        categoryLabel: "Ẩm thực",
+        title: f.name,
+        subtitle: f.note,
+        image: f.image,
+        action: () => {
+          if ("url" in f && f.url) window.open(f.url, "_blank");
+          else openMap(`${f.name}, Tây Ninh`);
+          setSearchOpen(false);
+        },
+      });
+    });
+
+    guideArticles.forEach((g) => {
+      items.push({
+        id: `guide-${g.id}`,
+        category: "guide",
+        categoryLabel: "Cẩm nang",
+        title: g.title,
+        subtitle: g.summary,
+        image: g.image,
+        action: () => {
+          setTab("guide");
+          setSearchOpen(false);
+        },
+      });
+    });
+
+    annualEvents.forEach((e) => {
+      items.push({
+        id: `event-${e.name}`,
+        category: "event",
+        categoryLabel: "Lễ hội",
+        title: e.name,
+        subtitle: `${e.lunarDate} · ${e.location}`,
+        image: e.image,
+        action: () => {
+          setTab("events");
+          setSearchOpen(false);
+        },
+      });
+    });
+
+    return items;
+  }, []);
+
+  const searchResults = useMemo(() => {
+    let list = allSearchableItems;
+    if (searchCategory !== "all") {
+      list = list.filter((item) => item.category === searchCategory);
+    }
+    const q = query.trim().toLowerCase();
+    if (!q) return list.slice(0, 8);
+    return list.filter((item) => `${item.title} ${item.subtitle}`.toLowerCase().includes(q));
+  }, [allSearchableItems, searchCategory, query]);
 
   const filteredFoods = useMemo(
     () => foodCategory === "all" ? foods : foods.filter((item) => item.category === foodCategory),
@@ -557,7 +728,8 @@ export default function HomePage() {
   };
 
   const openMap = (name = "Tây Ninh") => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`, "_blank");
-  const openZalo = () => window.open("https://m.me/tayninhtrip", "_blank");
+  const openZalo = () => window.open("https://zalo.me/0584556556", "_blank");
+  const callHotline = () => window.open("tel:0584556556");
   const openTicket = () => window.open("https://nuibaden.lnm.vn", "_blank");
   const copyQuote = async () => {
     if (!dateRangeValid) {
@@ -571,7 +743,7 @@ export default function HomePage() {
   const sendQuoteToZalo = async () => {
     const copied = await copyQuote();
     if (!copied) return;
-    window.open("https://m.me/tayninhtrip", "_blank");
+    window.open("https://zalo.me/0584556556", "_blank");
   };
   const saveRentalDraft = () => {
     if (!dateRangeValid) {
@@ -695,19 +867,93 @@ export default function HomePage() {
             <section className="page-section">
               <span className="page-kicker">ĐI ĐÂU HÔM NAY?</span>
               <h1>Khám phá Tây Ninh</h1>
-              <button className="search-box" onClick={() => setSearchOpen(true)}><Search size={19} /> Tìm điểm đến, dịch vụ...<span>⌘K</span></button>
-              <div className="filter-row"><button className="active">Tất cả</button><button>Tâm linh</button><button>Thiên nhiên</button><button onClick={() => setTab("food")}>Ẩm thực</button></div>
-              <div className="destination-grid">
-                {destinations.map((item) => (
-                  <DestinationCard key={item.id} item={item} favorite={favorites.includes(item.id)} onFavorite={() => toggleFavorite(item.id)} onMap={() => openMap(item.mapQuery)} />
+
+              <RealtimeLiveWidget
+                liveTime={liveTime}
+                onTicket={openTicket}
+                onZalo={openZalo}
+                onHotline={callHotline}
+                onMap={openMap}
+              />
+
+              <button className="search-box" onClick={() => setSearchOpen(true)}>
+                <Search size={19} /> Tìm điểm đến, dịch vụ, món ngon...<span>⌘K</span>
+              </button>
+
+              <div className="filter-row" aria-label="Bộ lọc danh mục">
+                {exploreCategories.map((cat) => (
+                  <button
+                    key={cat.id}
+                    className={exploreCategory === cat.id ? "active" : ""}
+                    onClick={() => setExploreCategory(cat.id)}
+                  >
+                    <span>{cat.label}</span>
+                    <span className="count-badge">{cat.count}</span>
+                  </button>
                 ))}
               </div>
+
+              {exploreCategory === "food" ? (
+                <div className="food-list" style={{ marginTop: 14 }}>
+                  {foods.map((item) => {
+                    const externalUrl = "url" in item ? item.url : undefined;
+                    return (
+                      <article className="food-card" key={item.name}>
+                        <img src={item.image} alt={item.name} loading="lazy" />
+                        <div>
+                          <h3>{item.name}</h3>
+                          <p>{item.note}</p>
+                        </div>
+                        <button
+                          onClick={() => externalUrl ? window.open(externalUrl, "_blank") : openMap(`${item.name}, Tây Ninh`)}
+                          aria-label={externalUrl ? `Mở trang ${item.name}` : `Tìm ${item.name} trên bản đồ`}
+                        >
+                          {externalUrl ? <ChevronRight size={18} /> : <MapPin size={18} />}
+                        </button>
+                      </article>
+                    );
+                  })}
+                  <button className="primary-wide" onClick={() => setTab("food")} style={{ marginTop: 8 }}>
+                    <Utensils size={18} /> Xem toàn bộ cẩm nang ẩm thực Tây Ninh
+                  </button>
+                </div>
+              ) : filteredDestinations.length > 0 ? (
+                <div className="destination-grid">
+                  {filteredDestinations.map((item) => (
+                    <DestinationCard
+                      key={item.id}
+                      item={item}
+                      favorite={favorites.includes(item.id)}
+                      onFavorite={() => toggleFavorite(item.id)}
+                      onMap={() => openMap(item.mapQuery)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-state">
+                  <span><Heart size={28} /></span>
+                  <h2>{exploreCategory === "saved" ? "Chưa có điểm đến đã lưu" : "Không tìm thấy điểm đến"}</h2>
+                  <p>
+                    {exploreCategory === "saved"
+                      ? "Nhấn biểu tượng trái tim ở các điểm đến để lưu vào danh sách yêu thích của bạn."
+                      : "Thử chọn danh mục khác để khám phá các địa điểm nổi tiếng."}
+                  </p>
+                  <button onClick={() => setExploreCategory("all")}>Xem tất cả điểm đến</button>
+                </div>
+              )}
+
               <h2 className="subheading">Dịch vụ nổi bật</h2>
               <div className="service-list">
                 {services.map(({ id, title, note, image, icon: Icon, color }) => (
-                  <button className="service-card" key={title} onClick={() => id === "guide" ? setTab("guide") : id === "rental" ? setTab("rental") : id === "ticket" ? openTicket() : setTab("tour")}>
-                    <img src={image} alt="" /><span className={`service-icon ${color}`}><Icon size={21} /></span>
-                    <span className="service-copy"><b>{title}</b><small>{note}</small></span><ChevronRight size={20} />
+                  <button
+                    className="service-card"
+                    key={title}
+                    onClick={() => id === "guide" ? setTab("guide") : id === "rental" ? setTab("rental") : id === "ticket" ? openTicket() : setTab("tour")}
+                  >
+                    <img src={image} alt="" />
+                    <span className={`service-icon ${color}`}><Icon size={21} /></span>
+                    <span className="service-copy"><b>{title}</b><small>{note}</small></span>
+                    <ChevronRight size={20} />
                   </button>
                 ))}
               </div>
@@ -955,14 +1201,86 @@ export default function HomePage() {
           <div className="modal-backdrop" onClick={() => setSearchOpen(false)}>
             <section className="search-modal" onClick={(event) => event.stopPropagation()}>
               <div className="modal-handle" />
-              <div className="modal-head"><h2>Tìm kiếm</h2><button onClick={() => setSearchOpen(false)}><X size={21} /></button></div>
-              <label><Search size={20} /><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Bạn muốn đi đâu?" /></label>
-              <div className="search-results">
-                {results.map((item) => (
-                  <button key={item.id} onClick={() => { openMap(item.mapQuery); setSearchOpen(false); }}>
-                    <img src={item.image} alt="" /><span><b>{item.name}</b><small>{item.type}</small></span><Navigation size={18} />
+              <div className="modal-head">
+                <h2>Tìm kiếm điểm đến & dịch vụ</h2>
+                <button onClick={() => setSearchOpen(false)} aria-label="Đóng"><X size={21} /></button>
+              </div>
+
+              <label>
+                <Search size={20} />
+                <input
+                  autoFocus
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Nhập tên điểm đến, món ngon, cáp treo, cẩm nang..."
+                />
+                {query && (
+                  <button
+                    style={{ border: 0, background: "none", cursor: "pointer", padding: 4 }}
+                    onClick={() => setQuery("")}
+                    aria-label="Xóa từ khóa"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </label>
+
+              <div className="search-category-tabs">
+                {[
+                  { id: "all", label: "Tất cả" },
+                  { id: "destination", label: "Điểm đến" },
+                  { id: "service", label: "Dịch vụ" },
+                  { id: "food", label: "Ẩm thực" },
+                  { id: "guide", label: "Cẩm nang" },
+                  { id: "event", label: "Lễ hội" },
+                ].map((cat) => (
+                  <button
+                    key={cat.id}
+                    className={searchCategory === cat.id ? "active" : ""}
+                    onClick={() => setSearchCategory(cat.id)}
+                  >
+                    {cat.label}
                   </button>
                 ))}
+              </div>
+
+              <div className="search-chips-label">
+                <Sparkles size={13} /> Gợi ý tìm nhanh:
+              </div>
+              <div className="search-chips">
+                {searchChips.map((chip) => (
+                  <button key={chip} onClick={() => setQuery(chip)}>
+                    {chip}
+                  </button>
+                ))}
+              </div>
+
+              <div className="search-results-list">
+                {searchResults.length > 0 ? (
+                  searchResults.map((item) => (
+                    <button
+                      key={item.id}
+                      className="search-item-card"
+                      onClick={item.action}
+                    >
+                      <img src={item.image} alt={item.title} />
+                      <div className="search-item-content">
+                        <div className="search-badge-row">
+                          <span className={`search-tag ${item.category}`}>
+                            {item.categoryLabel}
+                          </span>
+                        </div>
+                        <b>{item.title}</b>
+                        <small>{item.subtitle}</small>
+                      </div>
+                      <ChevronRight size={18} />
+                    </button>
+                  ))
+                ) : (
+                  <div className="empty-state" style={{ padding: "20px 0" }}>
+                    <p>Không tìm thấy kết quả nào phù hợp với "{query}".</p>
+                  </div>
+                )}
               </div>
             </section>
           </div>
@@ -1021,6 +1339,134 @@ export default function HomePage() {
         {toast && <div className="toast"><Check size={16} /> {toast}</div>}
       </div>
     </main>
+  );
+}
+
+function RealtimeLiveWidget({
+  liveTime,
+  onTicket,
+  onZalo,
+  onHotline,
+  onMap,
+}: {
+  liveTime: ReturnType<typeof getVietnamTimeDetails>;
+  onTicket: () => void;
+  onZalo: () => void;
+  onHotline: () => void;
+  onMap: (q: string) => void;
+}) {
+  const currMin = liveTime.hours * 60 + liveTime.minutes;
+  const openMin = liveTime.isWeekend ? 5 * 60 + 30 : 6 * 60;
+  const closeMin = liveTime.isWeekend ? 21 * 60 : 20 * 60;
+  const lastBoardingMin = liveTime.isWeekend ? 19 * 60 + 30 : 18 * 60 + 30;
+
+  let cableStatus: "open" | "closing" | "closed" = "closed";
+  let cableTitle = "";
+  let cableNote = "";
+
+  if (currMin >= openMin && currMin < lastBoardingMin) {
+    cableStatus = "open";
+    cableTitle = "Đang mở cửa vận hành cáp treo";
+    cableNote = `Hoạt động đến ${liveTime.isWeekend ? "21h00" : "20h00"} (Ngưng nhận khách lên núi sau ${liveTime.isWeekend ? "19h30" : "18h30"}).`;
+  } else if (currMin >= lastBoardingMin && currMin < closeMin) {
+    cableStatus = "closing";
+    cableTitle = "Sắp ngưng nhận khách lên đỉnh";
+    cableNote = `Cáp treo đóng cửa lúc ${liveTime.isWeekend ? "21h00" : "20h00"}. Chiều xuống núi vẫn hoạt động bình thường.`;
+  } else {
+    cableStatus = "closed";
+    cableTitle = "Đã đóng cửa hôm nay";
+    cableNote = `Giờ mở cửa tiếp theo: ${liveTime.isWeekend ? "05h30" : "06h00"} sáng mai.`;
+  }
+
+  let waterShowText = "";
+  if (currMin < 17 * 60) {
+    waterShowText = "Show Nhạc Nước Di Lặc: Bắt đầu lúc 17h00 hôm nay (mỗi 15 phút 1 suất diễn)";
+  } else if (currMin <= 20 * 60) {
+    waterShowText = "✨ Đang trong khung giờ Show Nhạc Nước Di Lặc (17:00 - 20:00) bên thác nước 35m!";
+  } else {
+    waterShowText = "Show Nhạc Nước hôm nay đã kết thúc · Hẹn quý khách 17h00 ngày mai";
+  }
+
+  const isFullMoon = liveTime.lunarDay === 14 || liveTime.lunarDay === 15 || liveTime.lunarDay === 1;
+
+  return (
+    <div className="realtime-live-widget">
+      <div className="realtime-head">
+        <div className="realtime-clock-pill">
+          <Clock size={14} />
+          <span>{liveTime.timeString}</span>
+          <small>· {liveTime.dayOfWeek === 0 ? "Chủ Nhật" : `Thứ ${liveTime.dayOfWeek + 1}`}</small>
+        </div>
+        <div className="realtime-date-meta">
+          <span>{liveTime.dateString}</span>
+          <b>Ngày {liveTime.lunarDay}/{liveTime.lunarMonth} Âm lịch ({liveTime.canChiYear})</b>
+        </div>
+      </div>
+
+      <div className="realtime-cable-status">
+        <span className={`realtime-dot ${cableStatus}`} />
+        <div className="realtime-cable-info">
+          <b>
+            <span>{cableTitle}</span>
+            <small style={{ color: "#ffd580", fontWeight: 700 }}>
+              {liveTime.isWeekend ? "Cuối tuần (05:30 - 21:00)" : "Ngày thường (06:00 - 20:00)"}
+            </small>
+          </b>
+          <small>{cableNote}</small>
+          <div className="cable-lines-pill">
+            <span>Tuyến Vân Sơn (Đỉnh 986m · 8p)</span>
+            <span>Tuyến Chùa Hang (Chùa Bà · 5p)</span>
+            <span>Tuyến Tâm An (Nối đỉnh)</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="realtime-chips-grid">
+        <div className="realtime-chip">
+          <CloudSun size={18} />
+          <div>
+            <small>Đỉnh 986m vs Chân núi</small>
+            <b>22°C (Đỉnh) · 31°C (Chân)</b>
+          </div>
+        </div>
+        <div className="realtime-chip">
+          <Sparkles size={18} />
+          <div>
+            <small>Chỉ số săn mây hôm nay</small>
+            <b>{currMin >= 5 * 60 + 30 && currMin <= 8 * 60 + 30 ? "Đang giờ săn mây đẹp ☁️" : "Lý tưởng: 06h00 – 08h30"}</b>
+          </div>
+        </div>
+      </div>
+
+      <div className="realtime-show-banner">
+        <Flame size={16} />
+        <div>
+          <b>{waterShowText}</b>
+          {liveTime.dayOfWeek === 6 && (
+            <div style={{ marginTop: 2, color: "#ffe6b0" }}>
+              🕯️ <b>Tối nay Thứ 7 lúc 18h30:</b> Lễ Dâng Đăng hoa đăng lung linh dưới chân tượng Phật Bà Tây Bổ Đà Sơn!
+            </div>
+          )}
+          {isFullMoon && (
+            <div style={{ marginTop: 2, color: "#ffdf94" }}>
+              🌕 <b>Hôm nay ngày Rằm/Mùng 1:</b> Rất đông phật tử hành hương chiêm bái viếng Bà cầu an lành!
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="realtime-actions">
+        <button className="realtime-btn-primary" onClick={onTicket}>
+          <Ticket size={14} /> Mua vé cáp QR
+        </button>
+        <button className="realtime-btn-secondary" onClick={onZalo}>
+          <MessageCircle size={14} /> Zalo 0584.556.556
+        </button>
+        <button className="realtime-btn-call" onClick={onHotline}>
+          <PhoneCall size={14} /> Gọi Hotline
+        </button>
+      </div>
+    </div>
   );
 }
 
