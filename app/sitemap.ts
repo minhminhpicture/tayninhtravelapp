@@ -12,12 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
-      url: `${SITE_URL}/ve-cap-treo`,
-      lastModified,
-      changeFrequency: "daily",
-      priority: 0.95,
-    },
-    {
       url: `${SITE_URL}/kham-pha`,
       lastModified,
       changeFrequency: "daily",

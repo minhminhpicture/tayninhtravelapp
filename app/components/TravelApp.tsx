@@ -114,7 +114,7 @@ const quickActions: Array<{
   href: string;
   tab: Tab;
 }> = [
-  { label: "Vé cáp treo", icon: Ticket, href: "/ve-cap-treo", tab: "tickets" },
+  { label: "Vé cáp treo", icon: Ticket, href: "/", tab: "home" },
   { label: "Cẩm nang", icon: NotebookTabs, href: "/cam-nang", tab: "guide" },
   { label: "Tour", icon: Route, href: "/tour", tab: "tour" },
   { label: "Thuê xe", icon: Bike, href: "/thue-xe", tab: "rental" },
@@ -525,11 +525,10 @@ export default function TravelApp({
           {activeTab === "home" && (
             <>
               <section className="ticket-top-section" aria-label="Bảng giá vé cáp treo Sun World mới nhất">
-                <CableCarTicketBoard
+                <CompactHomeTicketWidget
                   onTicket={openTicket}
                   onZalo={openZalo}
-                  onHotline={callHotline}
-                  onZoomImage={() => setTicketPriceZoomOpen(true)}
+                  onOpenBoard={() => setTicketPriceZoomOpen(true)}
                 />
               </section>
 
@@ -564,12 +563,19 @@ export default function TravelApp({
                   <Link href="/kham-pha">Xem tất cả</Link>
                 </div>
                 <div className="quick-grid">
-                  {quickActions.map(({ label, icon: Icon, href }) => (
-                    <Link key={label} href={href}>
-                      <span><Icon size={23} strokeWidth={1.8} /></span>
-                      <b>{label}</b>
-                    </Link>
-                  ))}
+                  {quickActions.map(({ label, icon: Icon, href }) =>
+                    label === "Vé cáp treo" ? (
+                      <button key={label} onClick={() => setTicketPriceZoomOpen(true)}>
+                        <span><Icon size={23} strokeWidth={1.8} /></span>
+                        <b>{label}</b>
+                      </button>
+                    ) : (
+                      <Link key={label} href={href}>
+                        <span><Icon size={23} strokeWidth={1.8} /></span>
+                        <b>{label}</b>
+                      </Link>
+                    ),
+                  )}
                 </div>
               </section>
 
@@ -598,6 +604,16 @@ export default function TravelApp({
                 <div className="service-list">
                   {services.map(({ id, title, note, image, color, href }) => {
                     const Icon = serviceIcons[id];
+                    if (id === "ticket") {
+                      return (
+                        <button className="service-card" key={title} onClick={() => setTicketPriceZoomOpen(true)}>
+                          <img src={image} alt={title} />
+                          <span className={`service-icon ${color}`}><Icon size={21} /></span>
+                          <span className="service-copy"><b>{title}</b><small>{note}</small></span>
+                          <ChevronRight size={20} />
+                        </button>
+                      );
+                    }
                     return (
                       <Link className="service-card" key={title} href={href}>
                         <img src={image} alt={title} />
@@ -635,7 +651,6 @@ export default function TravelApp({
                   <div><span>DANH MỤC CHUYÊN TRANG</span><h2>Tất cả tiện ích</h2></div>
                 </div>
                 <div className="directory-chips">
-                  <Link href="/ve-cap-treo">Vé cáp treo</Link>
                   <Link href="/kham-pha">Điểm đến</Link>
                   <Link href="/cam-nang">Cẩm nang Sun World</Link>
                   <Link href="/tour">Tour 2N1Đ</Link>
@@ -657,42 +672,6 @@ export default function TravelApp({
             </>
           )}
 
-          {activeTab === "tickets" && (
-            <section className="page-section">
-              <span className="page-kicker">SUN WORLD BA DEN MOUNTAIN</span>
-              <h1>Vé cáp treo Núi Bà Đen</h1>
-
-              <CableCarTicketBoard
-                onTicket={openTicket}
-                onZalo={openZalo}
-                onHotline={callHotline}
-                onZoomImage={() => setTicketPriceZoomOpen(true)}
-              />
-
-              <div style={{ marginTop: 18 }}>
-                <RealtimeLiveWidget
-                  liveTime={liveTime}
-                  onTicket={openTicket}
-                  onZalo={openZalo}
-                  onHotline={callHotline}
-                />
-              </div>
-
-              <h2 className="subheading">Thông tin chi tiết từng tuyến cáp</h2>
-              <div className="service-list">
-                {guideArticles
-                  .filter((a) => a.category === "cable")
-                  .map((a) => (
-                    <Link className="service-card" key={a.id} href={`/cam-nang/${a.id}`}>
-                      <img src={a.image} alt={a.title} />
-                      <span className="service-copy"><b>{a.title}</b><small>{a.summary}</small></span>
-                      <ChevronRight size={20} />
-                    </Link>
-                  ))}
-              </div>
-            </section>
-          )}
-
           {activeTab === "explore" && detailDestination && (
             <DestinationDetailView
               item={detailDestination}
@@ -700,7 +679,6 @@ export default function TravelApp({
               onFavorite={() => toggleFavorite(detailDestination.id)}
               onMap={() => openMap(detailDestination.mapQuery)}
               onZalo={openZalo}
-              onTicket={openTicket}
             />
           )}
 
@@ -711,7 +689,7 @@ export default function TravelApp({
 
               <RealtimeLiveWidget
                 liveTime={liveTime}
-                onTicket={openTicket}
+                onMap={openMap}
                 onZalo={openZalo}
                 onHotline={callHotline}
               />
@@ -786,17 +764,19 @@ export default function TravelApp({
 
               <h2 className="subheading">Dịch vụ nổi bật</h2>
               <div className="service-list">
-                {services.map(({ id, title, note, image, color, href }) => {
-                  const Icon = serviceIcons[id];
-                  return (
-                    <Link className="service-card" key={title} href={href}>
-                      <img src={image} alt={title} />
-                      <span className={`service-icon ${color}`}><Icon size={21} /></span>
-                      <span className="service-copy"><b>{title}</b><small>{note}</small></span>
-                      <ChevronRight size={20} />
-                    </Link>
-                  );
-                })}
+                {services
+                  .filter((s) => s.id !== "ticket")
+                  .map(({ id, title, note, image, color, href }) => {
+                    const Icon = serviceIcons[id];
+                    return (
+                      <Link className="service-card" key={title} href={href}>
+                        <img src={image} alt={title} />
+                        <span className={`service-icon ${color}`}><Icon size={21} /></span>
+                        <span className="service-copy"><b>{title}</b><small>{note}</small></span>
+                        <ChevronRight size={20} />
+                      </Link>
+                    );
+                  })}
               </div>
             </section>
           )}
@@ -1124,8 +1104,6 @@ export default function TravelApp({
               onMap={openMap}
               onTicket={openTicket}
               onZalo={openZalo}
-              onHotline={callHotline}
-              onZoomTicketImage={() => setTicketPriceZoomOpen(true)}
               onNavigate={navigateTo}
             />
           )}
@@ -1133,7 +1111,7 @@ export default function TravelApp({
 
         <nav className="bottom-nav" aria-label="Điều hướng chính">
           <NavLink active={activeTab === "home"} icon={Home} label="Trang chủ" href={TAB_ROUTES.home} />
-          <NavLink active={activeTab === "guide" || activeTab === "tickets"} icon={NotebookTabs} label="Cẩm nang" href={TAB_ROUTES.guide} />
+          <NavLink active={activeTab === "guide"} icon={NotebookTabs} label="Cẩm nang" href={TAB_ROUTES.guide} />
           <button className="nav-main" onClick={openZalo} aria-label="Liên hệ hỗ trợ du lịch qua Zalo">
             <MessageCircle size={22} />
           </button>
@@ -1283,37 +1261,12 @@ export default function TravelApp({
         )}
 
         {ticketPriceZoomOpen && (
-          <div className="modal-backdrop ticket-zoom-backdrop" onClick={() => setTicketPriceZoomOpen(false)}>
-            <section
-              className="ticket-zoom-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Phóng to bảng giá vé cáp treo Sun World Ba Den Mountain"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className="ticket-zoom-head">
-                <div>
-                  <b>Bảng giá vé Sun World Ba Den Mountain</b>
-                  <small>Áp dụng từ 30/11/2026 · Chạm để xem rõ từng mục</small>
-                </div>
-                <button onClick={() => setTicketPriceZoomOpen(false)} aria-label="Đóng ảnh"><X size={20} /></button>
-              </div>
-              <div className="ticket-zoom-body">
-                <img
-                  src="/bang-gia-ve-sun-world-2026.jpg"
-                  alt="Bảng giá vé cáp treo Sun World Ba Den Mountain áp dụng từ 30/11/2026"
-                />
-              </div>
-              <div className="ticket-zoom-footer">
-                <button className="ticket-zalo-btn" onClick={() => { openZalo(); setTicketPriceZoomOpen(false); }}>
-                  <MessageCircle size={16} /> Đặt vé Zalo {HOTLINE_DISPLAY}
-                </button>
-                <button className="ticket-qr-btn" onClick={() => { openTicket(); setTicketPriceZoomOpen(false); }}>
-                  <Ticket size={16} /> Mua vé QR ngay
-                </button>
-              </div>
-            </section>
-          </div>
+          <TicketPriceModal
+            onClose={() => setTicketPriceZoomOpen(false)}
+            onZalo={openZalo}
+            onHotline={callHotline}
+            onTicket={openTicket}
+          />
         )}
 
         {toast && <div className="toast"><Check size={16} /> {toast}</div>}
@@ -1322,132 +1275,177 @@ export default function TravelApp({
   );
 }
 
-function CableCarTicketBoard({
+function CompactHomeTicketWidget({
   onTicket,
   onZalo,
-  onHotline,
-  onZoomImage,
+  onOpenBoard,
 }: {
   onTicket: () => void;
   onZalo: () => void;
-  onHotline: () => void;
-  onZoomImage: () => void;
+  onOpenBoard: () => void;
 }) {
-  const [priceTab, setPriceTab] = useState<TicketPriceTabId>("main");
-  const currentGroup = ticketPriceGroups[priceTab];
-
   return (
-    <div className="ticket-board-card">
-      <div className="ticket-board-head">
-        <div>
-          <span className="ticket-effective-pill">Cập nhật mới · Từ 30/11/2026</span>
-          <h2>Bảng giá vé cáp treo Sun World Ba Den</h2>
+    <div className="ticket-compact-card">
+      <div className="ticket-compact-top">
+        <button
+          type="button"
+          className="ticket-compact-thumb"
+          onClick={onOpenBoard}
+          aria-label="Phóng to ảnh bảng giá vé cáp treo Sun World Ba Den"
+        >
+          <img
+            src="/bang-gia-ve-sun-world-2026.jpg"
+            alt="Bảng giá vé cáp treo Sun World Ba Den áp dụng từ 30/11/2026"
+          />
+          <span><ZoomIn size={11} /></span>
+        </button>
+
+        <div className="ticket-compact-copy">
+          <div className="ticket-compact-head">
+            <span className="ticket-icon-pill"><CableCar size={13} /> Vé cáp treo</span>
+            <span className="ticket-date-pill">Từ 30/11/2026</span>
+          </div>
+          <b>Bảng giá vé Sun World Núi Bà Đen</b>
+          <small>Combo Đỉnh+Chùa 650k · Vân Sơn 450k · Chùa Hang 250k</small>
         </div>
-        <button className="ticket-zoom-icon-btn" onClick={onZoomImage} aria-label="Phóng to bảng giá vé">
-          <ZoomIn size={17} />
+      </div>
+
+      <div className="ticket-compact-actions">
+        <button type="button" className="tc-btn-board" onClick={onOpenBoard}>
+          <Ticket size={14} /> Bảng giá
+        </button>
+        <button type="button" className="tc-btn-zalo" onClick={onZalo}>
+          <MessageCircle size={14} /> Zalo {HOTLINE_DISPLAY}
+        </button>
+        <button type="button" className="tc-btn-qr" onClick={onTicket}>
+          <ShieldCheck size={14} /> Đặt QR
         </button>
       </div>
+    </div>
+  );
+}
 
-      <button
-        type="button"
-        className="ticket-image-wrap"
-        onClick={onZoomImage}
-        aria-label="Chạm để phóng to ảnh bảng giá vé cáp treo Sun World Ba Den"
+function TicketPriceModal({
+  onClose,
+  onZalo,
+  onHotline,
+  onTicket,
+}: {
+  onClose: () => void;
+  onZalo: () => void;
+  onHotline: () => void;
+  onTicket: () => void;
+}) {
+  const [modalView, setModalView] = useState<"image" | TicketPriceTabId>("image");
+
+  return (
+    <div className="modal-backdrop ticket-zoom-backdrop" onClick={onClose}>
+      <section
+        className="ticket-zoom-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Bảng giá vé cáp treo Sun World Ba Den Mountain"
+        onClick={(event) => event.stopPropagation()}
       >
-        <img
-          src="/bang-gia-ve-sun-world-2026.jpg"
-          alt="Bảng giá vé cáp treo Sun World Ba Den Mountain áp dụng từ 30/11/2026"
-        />
-        <span className="ticket-zoom-pill">
-          <ZoomIn size={13} /> Chạm để xem rõ toàn màn hình
-        </span>
-      </button>
-
-      <div className="ticket-tabs" role="tablist" aria-label="Chọn nhóm giá vé">
-        {(Object.keys(ticketPriceGroups) as TicketPriceTabId[]).map((tabId) => (
-          <button
-            key={tabId}
-            role="tab"
-            aria-selected={priceTab === tabId}
-            className={priceTab === tabId ? "active" : ""}
-            onClick={() => setPriceTab(tabId)}
-          >
-            {ticketPriceGroups[tabId].label}
-          </button>
-        ))}
-      </div>
-
-      <p className="ticket-group-sub">{currentGroup.subtitle}</p>
-
-      <div className="ticket-table-header">
-        <span>Loại vé</span>
-        <div>
-          <span>Người lớn</span>
-          <span>Trẻ em</span>
-        </div>
-      </div>
-
-      <div className="ticket-rows">
-        {currentGroup.items.map((item) => (
-          <div className={`ticket-row ${item.badge ? "featured" : ""}`} key={item.name}>
-            <div className="ticket-row-title">
-              <b>
-                {item.name}
-                {item.badge && <span className="ticket-inline-badge">{item.badge}</span>}
-              </b>
-              {item.sub && <small>{item.sub}</small>}
-            </div>
-            <div className="ticket-row-prices">
-              <b>{item.adult}</b>
-              <span>{item.child}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="ticket-notes-box">
-        <b>Lưu ý &amp; Miễn phí:</b>
-        <ul>
-          <li>Trẻ em dưới <b>1m miễn phí</b> · từ <b>1m – 1m4</b> giá trẻ em · trên <b>1m4</b> giá người lớn.</li>
-          <li><b>Miễn phí</b> cho Tăng Ni (có chứng nhận GHPG/Chứng Điệp Thọ Giới) &amp; Khách từ <b>80 tuổi trở lên</b> (CCCD/Hộ chiếu).</li>
-          <li>Giá vé đã bao gồm <b>bảo hiểm</b> khi sử dụng dịch vụ tại KDL Sun World.</li>
-        </ul>
-      </div>
-
-      <div className="zalo-booking-trust">
-        <div className="zalo-trust-top">
-          <span className="zalo-trust-shield">
-            <ShieldCheck size={20} />
-          </span>
+        <div className="ticket-zoom-head">
           <div>
-            <b>Đặt vé cáp treo online uy tín qua Zalo</b>
-            <small>Xuất vé QR chính hãng Sun World · Không xếp hàng · Hỗ trợ 24/7</small>
+            <b>Bảng giá vé Sun World Ba Den</b>
+            <small>Áp dụng từ 30/11/2026 · Đặt vé QR uy tín qua Zalo</small>
           </div>
+          <button onClick={onClose} aria-label="Đóng bảng giá"><X size={20} /></button>
         </div>
-        <div className="zalo-trust-actions">
-          <button className="zalo-primary-cta" onClick={onZalo}>
-            <MessageCircle size={16} /> Đặt vé Zalo {HOTLINE_DISPLAY}
+
+        <div className="ticket-modal-tabs" role="tablist" aria-label="Xem ảnh hoặc bảng giá chi tiết">
+          <button
+            role="tab"
+            aria-selected={modalView === "image"}
+            className={modalView === "image" ? "active" : ""}
+            onClick={() => setModalView("image")}
+          >
+            Ảnh bảng giá
           </button>
-          <button className="zalo-call-cta" onClick={onHotline} aria-label="Gọi hotline 0584 556 556">
+          {(Object.keys(ticketPriceGroups) as TicketPriceTabId[]).map((tabId) => (
+            <button
+              key={tabId}
+              role="tab"
+              aria-selected={modalView === tabId}
+              className={modalView === tabId ? "active" : ""}
+              onClick={() => setModalView(tabId)}
+            >
+              {ticketPriceGroups[tabId].label}
+            </button>
+          ))}
+        </div>
+
+        <div className="ticket-zoom-body">
+          {modalView === "image" ? (
+            <img
+              src="/bang-gia-ve-sun-world-2026.jpg"
+              alt="Bảng giá vé cáp treo Sun World Ba Den Mountain áp dụng từ 30/11/2026"
+            />
+          ) : (
+            <div className="ticket-modal-table-wrap">
+              <p className="ticket-group-sub">{ticketPriceGroups[modalView].subtitle}</p>
+              <div className="ticket-table-header">
+                <span>Loại vé</span>
+                <div>
+                  <span>Người lớn</span>
+                  <span>Trẻ em</span>
+                </div>
+              </div>
+              <div className="ticket-rows">
+                {ticketPriceGroups[modalView].items.map((item) => (
+                  <div className={`ticket-row ${item.badge ? "featured" : ""}`} key={item.name}>
+                    <div className="ticket-row-title">
+                      <b>
+                        {item.name}
+                        {item.badge && <span className="ticket-inline-badge">{item.badge}</span>}
+                      </b>
+                      {item.sub && <small>{item.sub}</small>}
+                    </div>
+                    <div className="ticket-row-prices">
+                      <b>{item.adult}</b>
+                      <span>{item.child}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="ticket-notes-box">
+                <b>Lưu ý &amp; Miễn phí:</b>
+                <ul>
+                  <li>Trẻ em dưới <b>1m miễn phí</b> · từ <b>1m – 1m4</b> giá trẻ em · trên <b>1m4</b> giá người lớn.</li>
+                  <li><b>Miễn phí</b> cho Tăng Ni (có chứng nhận GHPG/Chứng Điệp Thọ Giới) &amp; Khách từ <b>80 tuổi trở lên</b> (CCCD/Hộ chiếu).</li>
+                  <li>Giá vé đã bao gồm <b>bảo hiểm</b> khi sử dụng dịch vụ tại KDL Sun World.</li>
+                </ul>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="ticket-zoom-footer">
+          <button className="ticket-zalo-btn" onClick={() => { onZalo(); onClose(); }}>
+            <MessageCircle size={15} /> Zalo {HOTLINE_DISPLAY}
+          </button>
+          <button className="ticket-call-btn" onClick={() => { onHotline(); onClose(); }} aria-label="Gọi hotline">
             <PhoneCall size={15} /> Gọi
           </button>
-          <button className="zalo-qr-cta" onClick={onTicket}>
-            <Ticket size={15} /> Đặt QR
+          <button className="ticket-qr-btn" onClick={() => { onTicket(); onClose(); }}>
+            <Ticket size={15} /> Mua QR
           </button>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
 
 function RealtimeLiveWidget({
   liveTime,
-  onTicket,
+  onMap,
   onZalo,
   onHotline,
 }: {
   liveTime: ReturnType<typeof getVietnamTimeDetails>;
-  onTicket: () => void;
+  onMap: (q: string) => void;
   onZalo: () => void;
   onHotline: () => void;
 }) {
@@ -1552,8 +1550,8 @@ function RealtimeLiveWidget({
       </div>
 
       <div className="realtime-actions">
-        <button className="realtime-btn-primary" onClick={onTicket}>
-          <Ticket size={14} /> Mua vé cáp QR
+        <button className="realtime-btn-primary" onClick={() => onMap("Núi Bà Đen, Tây Ninh")}>
+          <Navigation size={14} /> Chỉ đường Núi Bà
         </button>
         <button className="realtime-btn-secondary" onClick={onZalo}>
           <MessageCircle size={14} /> Zalo {HOTLINE_DISPLAY}
@@ -1613,14 +1611,12 @@ function DestinationDetailView({
   onFavorite,
   onMap,
   onZalo,
-  onTicket,
 }: {
   item: DestinationItem;
   favorite: boolean;
   onFavorite: () => void;
   onMap: () => void;
   onZalo: () => void;
-  onTicket: () => void;
 }) {
   const related = destinations.filter((d) => d.id !== item.id).slice(0, 3);
   return (
@@ -1672,17 +1668,8 @@ function DestinationDetailView({
         <button className="primary-wide" style={{ marginTop: 0 }} onClick={onMap}>
           <Navigation size={17} /> Chỉ đường Google Maps
         </button>
-        {item.id === "nui-ba-den" ? (
-          <Link href="/ve-cap-treo" className="detail-secondary-cta">
-            <Ticket size={17} /> Bảng giá vé cáp treo mới
-          </Link>
-        ) : (
-          <button className="detail-secondary-cta" onClick={onTicket}>
-            <Ticket size={17} /> Vé cáp treo Sun World
-          </button>
-        )}
         <button className="detail-zalo-cta" onClick={onZalo}>
-          <MessageCircle size={17} /> Tư vấn &amp; Đặt vé Zalo {HOTLINE_DISPLAY}
+          <MessageCircle size={17} /> Tư vấn lịch trình qua Zalo {HOTLINE_DISPLAY}
         </button>
       </div>
 
@@ -1985,15 +1972,11 @@ function GuidePage({
   onMap,
   onTicket,
   onZalo,
-  onHotline,
-  onZoomTicketImage,
   onNavigate,
 }: {
   onMap: (q: string) => void;
   onTicket: () => void;
   onZalo: () => void;
-  onHotline: () => void;
-  onZoomTicketImage: () => void;
   onNavigate: (path: string) => void;
 }) {
   const [selectedCategory, setSelectedCategory] = useState<GuideCategory>("all");
@@ -2043,23 +2026,14 @@ function GuidePage({
           <h2>Trọn bộ bí kíp khám phá Nóc nhà Nam Bộ</h2>
           <p>Tra cứu giá vé cáp treo, thời điểm săn mây, địa điểm chiêm bái &amp; mẹo du lịch Tây Ninh từ A-Z</p>
           <div className="guide-hero-buttons">
-            <button className="primary-btn" onClick={onTicket}>
-              <Ticket size={16} /> Mua vé cáp treo QR
+            <button className="primary-btn" onClick={onZalo}>
+              <MessageCircle size={16} /> Hỏi hỗ trợ Zalo {HOTLINE_DISPLAY}
             </button>
-            <button className="secondary-btn" onClick={onZalo}>
-              <MessageCircle size={16} /> Hỏi hỗ trợ Zalo
+            <button className="secondary-btn" onClick={() => onNavigate("/kham-pha")}>
+              <Compass size={16} /> Khám phá điểm đến
             </button>
           </div>
         </div>
-      </div>
-
-      <div style={{ marginBottom: 20 }}>
-        <CableCarTicketBoard
-          onTicket={onTicket}
-          onZalo={onZalo}
-          onHotline={onHotline}
-          onZoomImage={onZoomTicketImage}
-        />
       </div>
 
       <div className="guide-search-wrapper">

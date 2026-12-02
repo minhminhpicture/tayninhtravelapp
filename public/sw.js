@@ -1,7 +1,6 @@
-const CACHE = "kham-pha-tay-ninh-v3";
+const CACHE = "kham-pha-tay-ninh-v4";
 const APP_SHELL = [
   "/",
-  "/ve-cap-treo",
   "/kham-pha",
   "/cam-nang",
   "/tour",
