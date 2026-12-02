@@ -1,13 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
+import { buildWebsiteJsonLd } from "@/lib/seo";
+import { SITE_URL, socialChannels } from "@/lib/travel-data";
 import "./globals.css";
-
-const siteUrl = "https://tayninh.lnm.vn";
-const socialProfiles = [
-  "https://www.tiktok.com/@tayninhtrips",
-  "https://www.facebook.com/tayninhtrip",
-  "https://www.facebook.com/groups/253074593088919",
-];
 
 const beVietnamPro = Be_Vietnam_Pro({
   variable: "--font-be-vietnam-pro",
@@ -17,43 +12,50 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 const title = "Khám Phá Tây Ninh | Cẩm nang du lịch, Cáp treo Núi Bà Đen & Đặc sản";
-const description = "Cẩm nang du lịch Tây Ninh & Sun World Núi Bà Đen 2026: Giá vé cáp treo QR, Tượng Phật Bà 72m, Tượng Di Lặc, Show Nhạc Nước 17h00, Lễ Dâng Đèn, đặt tour, thuê xe VinFast VF3 và mua đặc sản.";
+const description =
+  "Cẩm nang du lịch Tây Ninh & Sun World Núi Bà Đen: Bảng giá vé cáp treo áp dụng từ 30/11/2026, đặt vé QR qua Zalo 0584.556.556, Tượng Phật Bà 72m, Show Nhạc Nước 17h00, tour, thuê xe VinFast VF3 và đặc sản.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: { default: title, template: "%s | Khám Phá Tây Ninh" },
   description,
-  authors: [{ name: "Tây Ninh Trips", url: socialProfiles[0] }],
+  authors: [{ name: "Tây Ninh Trips", url: socialChannels[1]?.url }],
   creator: "Tây Ninh Trips",
   publisher: "Khám Phá Tây Ninh",
   applicationName: "Khám Phá Tây Ninh",
   category: "travel",
-  alternates: { canonical: "/" },
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Tây Ninh" },
   formatDetection: { telephone: false, address: false, email: false },
   icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
   robots: {
-    index: false,
-    follow: false,
-    nocache: true,
+    index: true,
+    follow: true,
+    nocache: false,
     googleBot: {
-      index: false,
-      follow: false,
-      noimageindex: true,
+      index: true,
+      follow: true,
+      noimageindex: false,
       "max-video-preview": -1,
-      "max-image-preview": "none",
+      "max-image-preview": "large",
       "max-snippet": -1,
     },
   },
   openGraph: {
     title,
     description,
-    url: "/",
+    url: SITE_URL,
     siteName: "Khám Phá Tây Ninh",
     locale: "vi_VN",
     type: "website",
-    images: [{ url: "/og.png", width: 1731, height: 909, alt: "Khám Phá Tây Ninh – Cẩm nang du lịch Núi Bà Đen, tour và đặc sản" }],
+    images: [
+      {
+        url: "/og.png",
+        width: 1731,
+        height: 909,
+        alt: "Khám Phá Tây Ninh – Cẩm nang du lịch Núi Bà Đen, tour và đặc sản",
+      },
+    ],
   },
   twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
 };
@@ -67,13 +69,15 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const websiteJsonLd = buildWebsiteJsonLd();
+
   return (
     <html lang="vi">
-      <head>
-        <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
-        <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
-      </head>
       <body className={beVietnamPro.variable}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
         {children}
       </body>
     </html>

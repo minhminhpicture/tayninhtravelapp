@@ -1,5 +1,20 @@
-const CACHE = "kham-pha-tay-ninh-v2";
-const APP_SHELL = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/hero.png"];
+const CACHE = "kham-pha-tay-ninh-v3";
+const APP_SHELL = [
+  "/",
+  "/ve-cap-treo",
+  "/kham-pha",
+  "/cam-nang",
+  "/tour",
+  "/am-thuc",
+  "/le-hoi",
+  "/thue-xe",
+  "/lich-trinh",
+  "/manifest.webmanifest",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/bang-gia-ve-sun-world-2026.jpg",
+  "/hero.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(APP_SHELL)));
@@ -7,7 +22,9 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))));
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))),
+  );
   self.clients.claim();
 });
 
@@ -22,6 +39,6 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("/")))
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("/"))),
   );
 });
