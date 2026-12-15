@@ -1,4 +1,4 @@
-const CACHE = "kham-pha-tay-ninh-v4";
+const CACHE = "kham-pha-tay-ninh-v5";
 const APP_SHELL = [
   "/",
   "/kham-pha",
@@ -11,6 +11,7 @@ const APP_SHELL = [
   "/manifest.webmanifest",
   "/icon-192.png",
   "/icon-512.png",
+  "/uu-dai-cap-treo-cuoi-nam-2026.jpg",
   "/bang-gia-ve-sun-world-2026.jpg",
   "/hero.png",
 ];

@@ -210,7 +210,7 @@ export const services: Array<{
 }> = [
   { id: "guide", title: "Cẩm nang du lịch", note: "Bí kíp Sun World & Tra cứu du khách", image: "/destinations/mia-nui-ba-den.jpg", color: "purple", href: "/cam-nang" },
   { id: "tour", title: "Tour Tây Ninh", note: "1 ngày · 2 ngày 1 đêm", image: "/tour.webp", color: "mint", href: "/tour" },
-  { id: "ticket", title: "Vé cáp treo", note: "Bảng giá mới 30/11/2026 · Nhận vé QR", image: "/cable-car.jpg", color: "amber", href: "/ve-cap-treo" },
+  { id: "ticket", title: "Vé cáp treo", note: "Ưu đãi Combo Chùa & Đỉnh 200.000đ (19/12–31/12)", image: "/uu-dai-cap-treo-cuoi-nam-2026.jpg", color: "amber", href: "/" },
   { id: "rental", title: "Thuê xe", note: "Kiểm tra lịch xe máy · VinFast VF3", image: "/vehicle.png", color: "blue", href: "/thue-xe" },
 ];
 
@@ -517,8 +517,8 @@ export const guideArticles: GuideArticle[] = [
     ],
     content: [
       "Tuyến cáp Vân Sơn sở hữu chiều dài 1.847m, rút ngắn thời gian di chuyển lên đỉnh Núi Bà Đen chỉ còn khoảng 8 phút.",
-      "Giá vé áp dụng từ 30/11/2026: Tuyến Đỉnh Vân Sơn 450.000đ (Người lớn), 350.000đ (Trẻ em 1m-1m4); Vé sau 17h ưu đãi còn 300.000đ / 200.000đ. Trẻ em dưới 1m miễn phí.",
-      "Du khách có thể chọn Combo Cáp Đỉnh + Chùa (650.000đ / 500.000đ) hoặc Combo Cáp Vân Sơn + Buffet (650.000đ ngày thường · 700.000đ cuối tuần) để tiết kiệm chi phí nhất.",
+      "Ưu đãi đặc biệt cuối năm (19/12 – 31/12/2026): Combo Cáp treo Lên Chùa & Đỉnh Núi chỉ 200.000đ. Bảng giá niêm yết từ 30/11/2026: Tuyến Đỉnh Vân Sơn 450.000đ (Người lớn), 350.000đ (Trẻ em 1m-1m4); Vé sau 17h còn 300.000đ / 200.000đ. Trẻ em dưới 1m miễn phí.",
+      "Du khách có thể chọn Combo Cáp Đỉnh + Chùa hoặc Combo Cáp Vân Sơn + Buffet (650.000đ ngày thường · 700.000đ cuối tuần) để tiết kiệm chi phí nhất.",
     ],
     tips: "💡 Mẹo: Du khách nên đặt vé trước trực tuyến qua Zalo 0584.556.556 hoặc cổng QR để nhận mã vào thẳng cổng cáp treo mà không cần xếp hàng.",
     mapQuery: "Đỉnh Núi Bà Đen, Tây Ninh",
@@ -543,8 +543,8 @@ export const guideArticles: GuideArticle[] = [
     ],
     content: [
       "Tuyến cáp Chùa Hang có chiều dài 1.246m, đưa du khách cập bến Ga Chùa Hang trang nghiêm chỉ sau 5 phút.",
-      "Giá vé áp dụng từ 30/11/2026: Tuyến Chùa Hang 2 chiều 250.000đ (Người lớn), 150.000đ (Trẻ em); Vé 1 chiều 150.000đ / 100.000đ; Vé sau 17h 2 chiều 150.000đ / 100.000đ.",
-      "Du khách có thể lựa chọn Tuyến cáp Tâm An (450.000đ / 350.000đ) hoặc mua Combo Cáp Đỉnh + Chùa (650.000đ / 500.000đ) để khám phá trọn vẹn hai phân khu.",
+      "Ưu đãi đặc biệt cuối năm (19/12 – 31/12/2026): Combo Cáp treo Lên Chùa & Đỉnh Núi chỉ 200.000đ. Bảng giá niêm yết từ 30/11/2026: Tuyến Chùa Hang 2 chiều 250.000đ (Người lớn), 150.000đ (Trẻ em); Vé 1 chiều 150.000đ / 100.000đ; Vé sau 17h 2 chiều 150.000đ / 100.000đ.",
+      "Du khách có thể lựa chọn Tuyến cáp Tâm An (450.000đ / 350.000đ) hoặc Combo Cáp Đỉnh + Chùa để khám phá trọn vẹn hai phân khu.",
     ],
     tips: "💡 Lưu ý: Khi đến chiêm bái Chùa Bà, du khách lưu ý ăn mặc lịch sự, trang nghiêm, kín đáo.",
     mapQuery: "Linh Sơn Tiên Thạch Tự, Tây Ninh",
@@ -805,7 +805,7 @@ export const guideFaqs: GuideFaq[] = [
   },
 ];
 
-export type TicketPriceTabId = "main" | "buffet" | "after17" | "special";
+export type TicketPriceTabId = "promo" | "main" | "buffet" | "after17" | "special";
 
 export const ticketPriceGroups: Record<
   TicketPriceTabId,
@@ -821,6 +821,37 @@ export const ticketPriceGroups: Record<
     }>;
   }
 > = {
+  promo: {
+    label: "Ưu đãi 200k",
+    subtitle: "Tri ân du khách – Ghé Núi Bà mùa lễ hội cuối năm (19/12 – 31/12/2026)",
+    items: [
+      {
+        name: "Combo Cáp treo Lên Chùa & Đỉnh Núi",
+        sub: "Ưu đãi đặc biệt áp dụng từ 19/12 – 31/12/2026 · Đặt qua Zalo đầu trang",
+        adult: "200.000đ",
+        child: "19–31/12",
+        badge: "Hot 200k",
+      },
+      {
+        name: "Mùa lễ tạ cuối năm linh thiêng",
+        sub: "Chiêm bái Quần thể Chùa Bà & Tượng Phật Bà Tây Bổ Đà Sơn",
+        adult: "19/12 – 31/12",
+        child: "Hàng ngày",
+      },
+      {
+        name: "4 phiên Chợ Lá Bà Đen",
+        sub: "Trải nghiệm văn hóa Chợ Lá độc đáo trên đỉnh núi",
+        adult: "26–27/12",
+        child: "31/12–01/01",
+      },
+      {
+        name: "Countdown đón năm mới 2027",
+        sub: "Chương trình nghệ thuật & pháo hoa rực rỡ đón năm mới",
+        adult: "Tối 31/12",
+        child: "2026",
+      },
+    ],
+  },
   main: {
     label: "Vé chính",
     subtitle: "Áp dụng từ 30/11/2026 · Vé trẻ em tính theo chiều cao 1m–1m4",

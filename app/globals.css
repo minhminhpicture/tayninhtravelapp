@@ -1085,6 +1085,10 @@ svg { flex-shrink: 0; }
   gap: 5px;
   flex-wrap: wrap;
 }
+.ticket-compact-card.ticket-promo-card {
+  background: linear-gradient(135deg, #fffdf8 0%, #fff4e2 100%);
+  border-color: #f3cc8f;
+}
 .ticket-icon-pill {
   display: inline-flex;
   align-items: center;
@@ -1095,6 +1099,13 @@ svg { flex-shrink: 0; }
   background: var(--mint);
   padding: 2px 7px;
   border-radius: 999px;
+}
+.ticket-icon-pill.promo {
+  background: #dc2626;
+  color: #fff;
+}
+.ticket-icon-pill.promo svg {
+  color: #ffe082;
 }
 .ticket-icon-pill svg {
   color: var(--green);

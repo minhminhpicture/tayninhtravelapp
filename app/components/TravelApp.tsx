@@ -1285,34 +1285,34 @@ function CompactHomeTicketWidget({
   onOpenBoard: () => void;
 }) {
   return (
-    <div className="ticket-compact-card">
+    <div className="ticket-compact-card ticket-promo-card">
       <div className="ticket-compact-top">
         <button
           type="button"
           className="ticket-compact-thumb"
           onClick={onOpenBoard}
-          aria-label="Phóng to ảnh bảng giá vé cáp treo Sun World Ba Den"
+          aria-label="Phóng to poster ưu đãi vé cáp treo Núi Bà Đen 200.000đ"
         >
           <img
-            src="/bang-gia-ve-sun-world-2026.jpg"
-            alt="Bảng giá vé cáp treo Sun World Ba Den áp dụng từ 30/11/2026"
+            src="/uu-dai-cap-treo-cuoi-nam-2026.jpg"
+            alt="Tri ân du khách – Combo cáp treo lên Chùa & Đỉnh Núi 200.000đ áp dụng 19/12 - 31/12/2026"
           />
           <span><ZoomIn size={11} /></span>
         </button>
 
         <div className="ticket-compact-copy">
           <div className="ticket-compact-head">
-            <span className="ticket-icon-pill"><CableCar size={13} /> Vé cáp treo</span>
-            <span className="ticket-date-pill">Từ 30/11/2026</span>
+            <span className="ticket-icon-pill promo"><CableCar size={13} /> Ưu đãi 200.000đ</span>
+            <span className="ticket-date-pill">19/12 – 31/12/2026</span>
           </div>
-          <b>Bảng giá vé Sun World Núi Bà Đen</b>
-          <small>Combo Đỉnh+Chùa 650k · Vân Sơn 450k · Chùa Hang 250k</small>
+          <b>Combo Cáp Treo Chùa &amp; Đỉnh Núi</b>
+          <small>Chợ Lá 26–27/12 &amp; Countdown 31/12 · Đặt Zalo đầu trang</small>
         </div>
       </div>
 
       <div className="ticket-compact-actions">
         <button type="button" className="tc-btn-board" onClick={onOpenBoard}>
-          <Ticket size={14} /> Bảng giá
+          <Ticket size={14} /> Xem ưu đãi
         </button>
         <button type="button" className="tc-btn-zalo" onClick={onZalo}>
           <MessageCircle size={14} /> Zalo {HOTLINE_DISPLAY}
@@ -1336,7 +1336,7 @@ function TicketPriceModal({
   onHotline: () => void;
   onTicket: () => void;
 }) {
-  const [modalView, setModalView] = useState<"image" | TicketPriceTabId>("image");
+  const [modalView, setModalView] = useState<"promo-image" | "price-image" | TicketPriceTabId>("promo-image");
 
   return (
     <div className="modal-backdrop ticket-zoom-backdrop" onClick={onClose}>
@@ -1344,25 +1344,33 @@ function TicketPriceModal({
         className="ticket-zoom-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Bảng giá vé cáp treo Sun World Ba Den Mountain"
+        aria-label="Ưu đãi & Bảng giá vé cáp treo Sun World Ba Den Mountain"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="ticket-zoom-head">
           <div>
-            <b>Bảng giá vé Sun World Ba Den</b>
-            <small>Áp dụng từ 30/11/2026 · Đặt vé QR uy tín qua Zalo</small>
+            <b>Ưu đãi Cáp Treo Chùa &amp; Đỉnh: 200.000đ</b>
+            <small>Áp dụng 19/12 – 31/12/2026 · Đặt vé qua Zalo trên đầu trang</small>
           </div>
           <button onClick={onClose} aria-label="Đóng bảng giá"><X size={20} /></button>
         </div>
 
-        <div className="ticket-modal-tabs" role="tablist" aria-label="Xem ảnh hoặc bảng giá chi tiết">
+        <div className="ticket-modal-tabs" role="tablist" aria-label="Xem ảnh ưu đãi hoặc bảng giá chi tiết">
           <button
             role="tab"
-            aria-selected={modalView === "image"}
-            className={modalView === "image" ? "active" : ""}
-            onClick={() => setModalView("image")}
+            aria-selected={modalView === "promo-image"}
+            className={modalView === "promo-image" ? "active" : ""}
+            onClick={() => setModalView("promo-image")}
           >
-            Ảnh bảng giá
+            Poster Ưu đãi 200k
+          </button>
+          <button
+            role="tab"
+            aria-selected={modalView === "price-image"}
+            className={modalView === "price-image" ? "active" : ""}
+            onClick={() => setModalView("price-image")}
+          >
+            Bảng giá 30/11
           </button>
           {(Object.keys(ticketPriceGroups) as TicketPriceTabId[]).map((tabId) => (
             <button
@@ -1378,7 +1386,12 @@ function TicketPriceModal({
         </div>
 
         <div className="ticket-zoom-body">
-          {modalView === "image" ? (
+          {modalView === "promo-image" ? (
+            <img
+              src="/uu-dai-cap-treo-cuoi-nam-2026.jpg"
+              alt="Tri ân du khách - Combo cáp treo lên Chùa và Đỉnh Núi 200.000đ áp dụng từ 19/12 đến 31/12/2026"
+            />
+          ) : modalView === "price-image" ? (
             <img
               src="/bang-gia-ve-sun-world-2026.jpg"
               alt="Bảng giá vé cáp treo Sun World Ba Den Mountain áp dụng từ 30/11/2026"
