@@ -33,7 +33,6 @@ import {
   Search,
   Send,
   Share2,
-  ShieldCheck,
   ShoppingBag,
   Sparkles,
   Star,
@@ -72,7 +71,6 @@ import {
   socialChannels,
   type Tab,
   TAB_ROUTES,
-  TICKET_URL,
   ticketPriceGroups,
   type TicketPriceTabId,
   tourDays,
@@ -477,7 +475,6 @@ export default function TravelApp({
     window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`, "_blank");
   const openZalo = () => window.open(ZALO_URL, "_blank");
   const callHotline = () => window.open(HOTLINE_TEL);
-  const openTicket = () => window.open(TICKET_URL, "_blank");
 
   const copyQuote = async () => {
     if (!dateRangeValid) {
@@ -526,7 +523,6 @@ export default function TravelApp({
             <>
               <section className="ticket-top-section" aria-label="Bảng giá vé cáp treo Sun World mới nhất">
                 <CompactHomeTicketWidget
-                  onTicket={openTicket}
                   onZalo={openZalo}
                   onOpenBoard={() => setTicketPriceZoomOpen(true)}
                 />
@@ -1093,7 +1089,6 @@ export default function TravelApp({
             <GuideDetailView
               article={detailGuide}
               onMap={openMap}
-              onTicket={openTicket}
               onZalo={openZalo}
               onNavigate={navigateTo}
             />
@@ -1102,7 +1097,6 @@ export default function TravelApp({
           {activeTab === "guide" && !detailGuide && (
             <GuidePage
               onMap={openMap}
-              onTicket={openTicket}
               onZalo={openZalo}
               onNavigate={navigateTo}
             />
@@ -1265,7 +1259,6 @@ export default function TravelApp({
             onClose={() => setTicketPriceZoomOpen(false)}
             onZalo={openZalo}
             onHotline={callHotline}
-            onTicket={openTicket}
           />
         )}
 
@@ -1276,11 +1269,9 @@ export default function TravelApp({
 }
 
 function CompactHomeTicketWidget({
-  onTicket,
   onZalo,
   onOpenBoard,
 }: {
-  onTicket: () => void;
   onZalo: () => void;
   onOpenBoard: () => void;
 }) {
@@ -1315,10 +1306,7 @@ function CompactHomeTicketWidget({
           <Ticket size={14} /> Xem ưu đãi
         </button>
         <button type="button" className="tc-btn-zalo" onClick={onZalo}>
-          <MessageCircle size={14} /> Zalo {HOTLINE_DISPLAY}
-        </button>
-        <button type="button" className="tc-btn-qr" onClick={onTicket}>
-          <ShieldCheck size={14} /> Đặt QR
+          <MessageCircle size={14} /> Đặt vé Zalo {HOTLINE_DISPLAY}
         </button>
       </div>
     </div>
@@ -1329,12 +1317,10 @@ function TicketPriceModal({
   onClose,
   onZalo,
   onHotline,
-  onTicket,
 }: {
   onClose: () => void;
   onZalo: () => void;
   onHotline: () => void;
-  onTicket: () => void;
 }) {
   const [modalView, setModalView] = useState<"promo-image" | "price-image" | TicketPriceTabId>("promo-image");
 
@@ -1437,13 +1423,10 @@ function TicketPriceModal({
 
         <div className="ticket-zoom-footer">
           <button className="ticket-zalo-btn" onClick={() => { onZalo(); onClose(); }}>
-            <MessageCircle size={15} /> Zalo {HOTLINE_DISPLAY}
+            <MessageCircle size={15} /> Đặt vé Zalo {HOTLINE_DISPLAY}
           </button>
           <button className="ticket-call-btn" onClick={() => { onHotline(); onClose(); }} aria-label="Gọi hotline">
             <PhoneCall size={15} /> Gọi
-          </button>
-          <button className="ticket-qr-btn" onClick={() => { onTicket(); onClose(); }}>
-            <Ticket size={15} /> Mua QR
           </button>
         </div>
       </section>
@@ -1705,23 +1688,20 @@ function DestinationDetailView({
 function GuideDetailView({
   article,
   onMap,
-  onTicket,
   onZalo,
   onNavigate,
 }: {
   article: GuideArticle;
   onMap: (q: string) => void;
-  onTicket: () => void;
   onZalo: () => void;
   onNavigate: (path: string) => void;
 }) {
   const related = guideArticles.filter((a) => a.id !== article.id).slice(0, 3);
 
   const handleAction = () => {
-    if (article.actionType === "ticket") onTicket();
-    else if (article.actionType === "rental") onNavigate("/thue-xe");
+    if (article.actionType === "rental") onNavigate("/thue-xe");
     else if (article.actionType === "tour") onNavigate("/tour");
-    else if (article.actionType === "zalo") onZalo();
+    else if (article.actionType === "zalo" || article.actionType === "ticket") onZalo();
     else if (article.mapQuery) onMap(article.mapQuery);
     else onMap("Núi Bà Đen, Tây Ninh");
   };
@@ -1983,12 +1963,10 @@ function EventCard({ event, onMap, status }: { event: EventItem; onMap: (q: stri
 
 function GuidePage({
   onMap,
-  onTicket,
   onZalo,
   onNavigate,
 }: {
   onMap: (q: string) => void;
-  onTicket: () => void;
   onZalo: () => void;
   onNavigate: (path: string) => void;
 }) {
@@ -2018,10 +1996,9 @@ function GuidePage({
   }, [selectedCategory, searchQuery]);
 
   const handleAction = (article: GuideArticle) => {
-    if (article.actionType === "ticket") onTicket();
-    else if (article.actionType === "rental") onNavigate("/thue-xe");
+    if (article.actionType === "rental") onNavigate("/thue-xe");
     else if (article.actionType === "tour") onNavigate("/tour");
-    else if (article.actionType === "zalo") onZalo();
+    else if (article.actionType === "zalo" || article.actionType === "ticket") onZalo();
     else if (article.mapQuery) onMap(article.mapQuery);
     else onMap("Núi Bà Đen, Tây Ninh");
   };

@@ -4,7 +4,6 @@ export const SITE_URL = "https://tayninh.lnm.vn";
 export const ZALO_URL = "https://zalo.me/0584556556";
 export const HOTLINE_DISPLAY = "0584.556.556";
 export const HOTLINE_TEL = "tel:0584556556";
-export const TICKET_URL = "https://nuibaden.lnm.vn";
 
 export type Tab =
   | "home"
@@ -520,10 +519,10 @@ export const guideArticles: GuideArticle[] = [
       "Ưu đãi đặc biệt cuối năm (19/12 – 31/12/2026): Combo Cáp treo Lên Chùa & Đỉnh Núi chỉ 200.000đ. Bảng giá niêm yết từ 30/11/2026: Tuyến Đỉnh Vân Sơn 450.000đ (Người lớn), 350.000đ (Trẻ em 1m-1m4); Vé sau 17h còn 300.000đ / 200.000đ. Trẻ em dưới 1m miễn phí.",
       "Du khách có thể chọn Combo Cáp Đỉnh + Chùa hoặc Combo Cáp Vân Sơn + Buffet (650.000đ ngày thường · 700.000đ cuối tuần) để tiết kiệm chi phí nhất.",
     ],
-    tips: "💡 Mẹo: Du khách nên đặt vé trước trực tuyến qua Zalo 0584.556.556 hoặc cổng QR để nhận mã vào thẳng cổng cáp treo mà không cần xếp hàng.",
+    tips: "💡 Mẹo: Du khách nên đặt vé trước qua Zalo 0584.556.556 trên đầu trang chủ để được tư vấn nhanh và không cần xếp hàng chờ đợi.",
     mapQuery: "Đỉnh Núi Bà Đen, Tây Ninh",
-    actionText: "Đặt vé cáp treo online",
-    actionType: "ticket",
+    actionText: "Đặt vé qua Zalo",
+    actionType: "zalo",
   },
   {
     id: "tuyen-cap-chua-hang",
@@ -728,12 +727,12 @@ export const guideArticles: GuideArticle[] = [
     content: [
       "Lịch trình đi Chùa Bà trước - Đỉnh núi sau là lựa chọn hành hương truyền thống được đông đảo du khách yêu thích. Buổi sáng sớm không khí Chùa Bà rất tĩnh mịch, mát mẻ và trang nghiêm để dâng hương cầu bình an.",
       "Điểm đặc biệt là du khách sử dụng Tuyến cáp Tâm An nối thẳng từ Chùa Bà lên Đỉnh Núi mà không cần phải đi xuống lại chân núi rồi mới đi lên.",
-      "Du khách nên mua Gói Combo Cáp treo + Buffet Vân Sơn để vừa tối ưu chi phí vừa quét mã QR đi thẳng cổng nhanh chóng.",
+      "Du khách nên đặt trước Gói Combo Cáp treo hoặc Combo Buffet Vân Sơn qua Zalo 0584.556.556 để vừa tối ưu chi phí vừa tiết kiệm thời gian xếp hàng.",
     ],
     tips: "💡 Mẹo di chuyển: Đi cáp Chùa Hang (Lên Chùa) -> Cáp Tâm An (Nối lên Đỉnh) -> Cáp Vân Sơn (Trực tiếp xuống chân núi) là tuyến di chuyển 1 chiều cực kỳ mượt mà!",
     mapQuery: "Núi Bà Đen, Tây Ninh",
-    actionText: "Đặt vé cáp treo QR",
-    actionType: "ticket",
+    actionText: "Đặt vé qua Zalo",
+    actionType: "zalo",
   },
   {
     id: "show-nhac-nuoc-dang-den-tay-bo-da-son",
@@ -776,8 +775,8 @@ export const guideFaqs: GuideFaq[] = [
   {
     id: "faq-ve-online",
     category: "cable",
-    question: "Mua vé cáp treo online có lợi ích gì và sử dụng thế nào?",
-    answer: "Khi đặt vé online qua Zalo 0584.556.556 hoặc nuibaden.lnm.vn, bạn sẽ nhận được mã QR code chính hãng trên điện thoại. Khi đến khu du lịch, bạn đi thẳng đến cổng soát vé cáp treo và quét mã QR để vào, không cần xếp hàng chờ đợi mua vé giấy tại quầy.",
+    question: "Đặt vé cáp treo online qua Zalo có lợi ích gì và sử dụng thế nào?",
+    answer: "Khi đặt vé trực tuyến qua Zalo 0584.556.556, bạn được tư vấn chọn đúng tuyến cáp và gói ưu đãi mới nhất, nhận vé điện tử nhanh chóng để vào cổng mà không cần xếp hàng chờ đợi mua vé giấy tại quầy.",
   },
   {
     id: "faq-gio-mo-cua",

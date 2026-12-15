@@ -87,7 +87,7 @@ export function buildWebsiteJsonLd() {
         url: SITE_URL,
         name: "Khám Phá Tây Ninh",
         description:
-          "Ứng dụng & Cẩm nang du lịch Tây Ninh: Bảng giá vé cáp treo Sun World Ba Den Mountain, đặt vé QR qua Zalo, điểm đến, tour, thuê xe và đặc sản Tây Ninh.",
+          "Ứng dụng & Cẩm nang du lịch Tây Ninh: Bảng giá vé cáp treo Sun World Ba Den Mountain, đặt vé qua Zalo, điểm đến, tour, thuê xe và đặc sản Tây Ninh.",
         inLanguage: "vi-VN",
       },
       {

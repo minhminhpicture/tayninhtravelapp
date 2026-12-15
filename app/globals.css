@@ -1159,22 +1159,16 @@ svg { flex-shrink: 0; }
   transform: scale(0.95);
 }
 .tc-btn-board {
-  flex: 1 1 88px;
+  flex: 1 1 115px;
   background: var(--mint);
   color: var(--pine);
   border: 1px solid #cce3d6 !important;
 }
 .tc-btn-zalo {
-  flex: 1.4 1 132px;
+  flex: 1.45 1 160px;
   background: #0068ff;
   color: #fff;
   box-shadow: 0 4px 12px rgba(0, 104, 255, 0.25);
-}
-.tc-btn-qr {
-  flex: 1 1 80px;
-  background: var(--amber);
-  color: #fff;
-  box-shadow: 0 4px 10px rgba(244, 163, 64, 0.24);
 }
 .ticket-board-card {
   background: #fff;
@@ -1587,10 +1581,6 @@ svg { flex-shrink: 0; }
 }
 .ticket-zalo-btn {
   background: #0068ff;
-  color: #fff;
-}
-.ticket-qr-btn {
-  background: var(--amber);
   color: #fff;
 }
 

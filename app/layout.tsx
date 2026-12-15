@@ -13,7 +13,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 
 const title = "Khám Phá Tây Ninh | Cẩm nang du lịch, Cáp treo Núi Bà Đen & Đặc sản";
 const description =
-  "Cẩm nang du lịch Tây Ninh & Sun World Núi Bà Đen: Bảng giá vé cáp treo áp dụng từ 30/11/2026, đặt vé QR qua Zalo 0584.556.556, Tượng Phật Bà 72m, Show Nhạc Nước 17h00, tour, thuê xe VinFast VF3 và đặc sản.";
+  "Cẩm nang du lịch Tây Ninh & Sun World Núi Bà Đen: Bảng giá vé cáp treo & ưu đãi mới nhất, đặt vé qua Zalo 0584.556.556, Tượng Phật Bà 72m, Show Nhạc Nước 17h00, tour, thuê xe VinFast VF3 và đặc sản.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
